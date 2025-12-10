@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order Details</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h2>🧾 Order Details</h2>
+  <div id="orderInfo"></div>
+  <hr>
+  <h4>Items in this Order</h4>
+  <table class="table table-bordered bg-white" id="orderItems">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Image</th>
+        <th>Quantity</th>
+        <th>Unit Price</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+  <h5 class="text-end" id="grandTotal"></h5>
+  <a href="index.html" class="btn btn-secondary mt-3">← Back to Shop</a>
+</div>
+
+<script src="cart.js"></script>
+<script>
+  // Utility: get query param
+  function getQueryParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  const orderId = getQueryParam("order_id") || "N/A";
+
+  // Fake order data (replace with real backend call if available)
+  const fakeOrder = {
+    order_id: orderId,
+    order_date: new Date().toLocaleString(),
+    status: "paid",
+    shipping_address: "123 Sample Street, City",
+    items: Cart.getItems({
+      1: { name: "test product", price: 299, image: "holdlaugh.jpeg" },
+      5: { name: "Mike", price: 67, image: "p_68fa92e7099538.38392377.jpeg" },
+      6: { name: "jorban", price: 68, image: "p_68fa92fc9a7aa0.86067475.jpeg" },
+      8: { name: "qeqe", price: 123, image: "p_68fabdf18ef507.01294799.jpg" }
+    })
+  };
+
+  // Render order info
+  const orderInfo = document.getElementById("orderInfo");
+  orderInfo.innerHTML = `
+    <p><strong>Order ID:</strong> ${fakeOrder.order_id}</p>
+    <p><strong>Date:</strong> ${fakeOrder.order_date}</p>
+    <p><strong>Status:</strong> ${fakeOrder.status}</p>
+    <p><strong>Shipping Address:</strong> ${fakeOrder.shipping_address}</p>
+  `;
+
+  // Render order items
+  const tbody = document.querySelector("#orderItems tbody");
+  let grandTotal = 0;
+  fakeOrder.items.forEach(item => {
+    const subtotal = item.lineTotal;
+    grandTotal += subtotal;
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.name}</td>
+      <td>${item.image ? `<img src="uploads/${item.image}" alt="${item.name}" width="60">` : "No image"}</td>
+      <td>${item.qty}</td>
+      <td>₱${item.price.toFixed(2)}</td>
+      <td>₱${subtotal.toFixed(2)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById("grandTotal").textContent = `Grand Total: ₱${grandTotal.toFixed(2)}`;
+
+  // Clear cart after showing order
+  Cart.clear();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Profile</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <!-- Profile Info -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">Profile Information</h4>
+          <button id="logoutBtn" class="btn btn-sm btn-light">Logout</button>
+        </div>
+        <div class="card-body" id="profileInfo">
+          <!-- User info will be populated by JS -->
+        </div>
+      </div>
+
+      <!-- Order History -->
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+          <h4 class="mb-0">My Orders</h4>
+        </div>
+        <div class="card-body" id="orderHistory">
+          <!-- Orders will be populated by JS -->
+        </div>
+      </div>
+
+      <a href="index.html" class="btn btn-link mt-3">← Back to Shop</a>
+
+    </div>
+  </div>
+</div>
+
+<script src="cart.js"></script>
+<script>
+  // Simulated logged-in user
+  const user = {
+    user_id: 1,
+    username: "heko",
+    email: "heko123@gmail.com",
+    date_joined: "2025-10-23"
+  };
+
+  // Simulated orders
+  const orders = [
+    { order_id: 1, order_date: "2025-10-23 10:20:44", status: "paid", total_amount: 5499.89, shipping_address: "house 19 Alco Homes Compound, Villarin Street, Zone 8, Carmen." },
+    { order_id: 2, order_date: "2025-10-24 00:11:54", status: "delivered", total_amount: 499.99, shipping_address: "wewewew" },
+    { order_id: 3, order_date: "2025-10-24 03:25:14", status: "delivered", total_amount: 299.00, shipping_address: "wewew" }
+  ];
+
+  // Populate profile info
+  const profileDiv = document.getElementById('profileInfo');
+  profileDiv.innerHTML = `
+    <p><strong>Username:</strong> ${user.username}</p>
+    <p><strong>Email:</strong> ${user.email}</p>
+    <p><strong>Member Since:</strong> ${new Date(user.date_joined).toLocaleDateString()}</p>
+  `;
+
+  // Logout button
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    alert('Logged out (simulated)');
+    // In real app, you would clear session/local storage and redirect
+    window.location.href = "index.html";
+  });
+
+  // Populate orders
+  const orderDiv = document.getElementById('orderHistory');
+  if (orders.length === 0) {
+    orderDiv.innerHTML = '<p class="text-muted">You have not placed any orders yet.</p>';
+  } else {
+    let html = `
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Total</th>
+              <th>Shipping Address</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    orders.forEach(o => {
+      html += `
+        <tr>
+          <td>#${o.order_id}</td>
+          <td>${new Date(o.order_date).toLocaleDateString()}</td>
+          <td><span class="badge bg-info text-dark">${o.status}</span></td>
+          <td>₱${o.total_amount.toFixed(2)}</td>
+          <td>${o.shipping_address}</td>
+          <td><a href="order_details.html?order_id=${o.order_id}" class="btn btn-sm btn-outline-primary">View</a></td>
+        </tr>
+      `;
+    });
+    html += `</tbody></table></div>`;
+    orderDiv.innerHTML = html;
+  }
+</script>
+</body>
+</html>

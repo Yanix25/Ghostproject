@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-4">
+  <h3>Checkout</h3>
+
+  <div class="row">
+    <div class="col-md-6">
+      <form id="checkoutForm">
+        <div id="guestFields">
+          <label>Name:<br><input type="text" name="name" required class="form-control mb-2"></label>
+          <label>Email:<br><input type="email" name="email" required class="form-control mb-2"></label>
+        </div>
+
+        <label>Shipping address:<br>
+          <textarea name="shipping_address" required rows="4" class="form-control mb-2"></textarea>
+        </label>
+
+        <button class="btn btn-success" type="submit">Place Order (simulate payment)</button>
+      </form>
+
+      <div id="errors" class="mt-2 text-danger"></div>
+    </div>
+
+    <div class="col-md-6">
+      <h5>Order Summary</h5>
+      <ul id="orderSummary"></ul>
+      <h4 id="total">Total: ₱0.00</h4>
+    </div>
+  </div>
+</div>
+
+<script src="cart.js"></script>
+<script>
+  // Fake product list (replace with real product data if available)
+  const products = {
+    1: { name: "test product", price: 299, image: "holdlaugh.jpeg" },
+    5: { name: "Mike", price: 67, image: "p_68fa92e7099538.38392377.jpeg" },
+    6: { name: "jorban", price: 68, image: "p_68fa92fc9a7aa0.86067475.jpeg" },
+    8: { name: "qeqe", price: 123, image: "p_68fabdf18ef507.01294799.jpg" }
+  };
+
+  // Render order summary
+  function renderSummary() {
+    const summary = document.getElementById("orderSummary");
+    summary.innerHTML = "";
+    const items = Cart.getItems(products);
+    let total = 0;
+
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = `${item.name} x ${item.qty} — ₱${(item.lineTotal).toFixed(2)}`;
+      summary.appendChild(li);
+      total += item.lineTotal;
+    });
+
+    document.getElementById("total").textContent = `Total: ₱${total.toFixed(2)}`;
+  }
+
+  renderSummary();
+
+  // Handle checkout form
+  document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const errorsDiv = document.getElementById("errors");
+    errorsDiv.innerHTML = "";
+    const formData = new FormData(this);
+
+    const name = formData.get("name")?.trim();
+    const email = formData.get("email")?.trim();
+    const shipping_address = formData.get("shipping_address")?.trim();
+
+    const errors = [];
+
+    if (!name) errors.push("Name required");
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) errors.push("Valid email required");
+    if (!shipping_address) errors.push("Shipping address required");
+
+    if (errors.length > 0) {
+      errorsDiv.innerHTML = "<ul>" + errors.map(e => `<li>${e}</li>`).join("") + "</ul>";
+      return;
+    }
+
+    // Simulate order saving
+    const orderId = Math.floor(Math.random() * 1000000);
+    console.log("Order placed!", {
+      orderId,
+      name,
+      email,
+      shipping_address,
+      items: Cart.getItems(products),
+      total: Cart.subtotal(products)
+    });
+
+    // Clear cart
+    Cart.clear();
+    renderSummary();
+
+    // Show success message
+    alert(`Order #${orderId} placed successfully!`);
+    window.location.href = `order_success.html?order_id=${orderId}`;
+  });
+</script>
+</body>
+</html>
